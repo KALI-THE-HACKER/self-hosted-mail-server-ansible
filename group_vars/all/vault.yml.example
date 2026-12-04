@@ -1,0 +1,5 @@
+---
+# Encrypt this file with:
+#   ansible-vault encrypt group_vars/all/vault.yml
+vault_mail_admin_password: "change-me-strong-password-1"
+vault_mail_info_password: "change-me-strong-password-2"

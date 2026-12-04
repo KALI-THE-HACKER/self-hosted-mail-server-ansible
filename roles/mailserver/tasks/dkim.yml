@@ -1,0 +1,86 @@
+# roles/mailserver/tasks/dkim.yml - Configure OpenDKIM for Debian 13
+---
+- name: Create OpenDKIM config directory
+  file:
+    path: /etc/opendkim
+    state: directory
+    owner: opendkim
+    group: opendkim
+    mode: '0755'
+
+- name: Create DKIM keys directory for domain
+  file:
+    path: "{{ mail_dkim_key_dir }}/{{ mail_domain }}"
+    state: directory
+    owner: opendkim
+    group: opendkim
+    mode: '0750'
+
+- name: Generate 2048-bit DKIM key pair
+  command: >
+    opendkim-genkey
+    -b 2048
+    -D {{ mail_dkim_key_dir }}/{{ mail_domain }}
+    -d {{ mail_domain }}
+    -s {{ mail_dkim_selector }}
+  args:
+    creates: "{{ mail_dkim_key_dir }}/{{ mail_domain }}/{{ mail_dkim_selector }}.private"
+
+- name: Set permissions on DKIM private key
+  file:
+    path: "{{ mail_dkim_key_dir }}/{{ mail_domain }}/{{ mail_dkim_selector }}.private"
+    owner: opendkim
+    group: opendkim
+    mode: '0600'
+
+- name: Set permissions on DKIM public key TXT record
+  file:
+    path: "{{ mail_dkim_key_dir }}/{{ mail_domain }}/{{ mail_dkim_selector }}.txt"
+    owner: opendkim
+    group: opendkim
+    mode: '0644'
+
+- name: Configure OpenDKIM KeyTable
+  template:
+    src: opendkim_keytable.j2
+    dest: /etc/opendkim/KeyTable
+    owner: opendkim
+    group: opendkim
+    mode: '0640'
+  notify: restart opendkim
+
+- name: Configure OpenDKIM SigningTable
+  template:
+    src: opendkim_signingtable.j2
+    dest: /etc/opendkim/SigningTable
+    owner: opendkim
+    group: opendkim
+    mode: '0640'
+  notify: restart opendkim
+
+- name: Configure OpenDKIM TrustedHosts
+  template:
+    src: opendkim_trustedhosts.j2
+    dest: /etc/opendkim/TrustedHosts
+    owner: opendkim
+    group: opendkim
+    mode: '0640'
+  notify: restart opendkim
+
+- name: Configure /etc/opendkim.conf
+  template:
+    src: opendkim.conf.j2
+    dest: /etc/opendkim.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart opendkim
+
+- name: Read generated DKIM public key DNS record
+  slurp:
+    src: "{{ mail_dkim_key_dir }}/{{ mail_domain }}/{{ mail_dkim_selector }}.txt"
+  register: dkim_txt_record
+
+- name: Show DKIM DNS TXT record to add
+  debug:
+    msg: "{{ dkim_txt_record.content | b64decode }}"

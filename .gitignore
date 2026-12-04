@@ -1,0 +1,6 @@
+# Secrets & local files
+.vault_pass
+inventory/hosts.yml
+*.retry
+.DS_Store
+*.log

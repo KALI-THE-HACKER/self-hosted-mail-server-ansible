@@ -1,0 +1,50 @@
+# roles/mailserver/templates/dovecot.conf.j2 - Dovecot 2.4 main config (Debian 13)
+dovecot_config_version = 2.4.0
+dovecot_storage_version = 2.4.0
+
+protocols {
+  imap = yes
+  lmtp = yes
+}
+
+# SSL configuration
+ssl = required
+ssl_server_cert_file = {{ mail_ssl_cert }}
+ssl_server_key_file = {{ mail_ssl_key }}
+ssl_min_protocol = TLSv1.2
+
+# Mail location using Maildir format
+mail_driver = maildir
+mail_path = {{ mail_vmail_home }}/%{user|domain}/%{user|username}/Maildir
+mail_home = {{ mail_vmail_home }}/%{user|domain}/%{user|username}
+
+# User and group for mail access
+mail_uid = {{ mail_vmail_uid }}
+mail_gid = {{ mail_vmail_gid }}
+first_valid_uid = {{ mail_vmail_uid }}
+
+# Namespace configuration
+namespace inbox {
+  inbox = yes
+  separator = /
+}
+
+# Service for Postfix SASL authentication
+service auth {
+  unix_listener /var/spool/postfix/private/auth {
+    mode = 0660
+    user = postfix
+    group = postfix
+  }
+}
+
+# LMTP service for Postfix to deliver mail
+service lmtp {
+  unix_listener /var/spool/postfix/private/dovecot-lmtp {
+    mode = 0600
+    user = postfix
+    group = postfix
+  }
+}
+
+!include conf.d/10-auth.conf

@@ -1,0 +1,26 @@
+# roles/mailserver/defaults/main.yml - Mail server configuration
+mail_domain: example.com
+mail_hostname: mail.example.com
+mail_ssl_cert: /etc/letsencrypt/live/{{ mail_hostname }}/fullchain.pem
+mail_ssl_key: /etc/letsencrypt/live/{{ mail_hostname }}/privkey.pem
+
+# Virtual mailbox settings
+mail_vmail_user: vmail
+mail_vmail_uid: 5000
+mail_vmail_gid: 5000
+mail_vmail_home: /var/mail/vhosts
+
+# OpenDKIM settings
+mail_dkim_selector: mail
+mail_dkim_key_dir: /etc/dkimkeys
+
+# Fresh Debian 13 VM system options
+mail_configure_firewall: true
+mail_install_rsyslog: false
+
+# Mail accounts to create
+mail_users:
+  - email: admin@example.com
+    password: "{{ vault_mail_admin_password }}"
+  - email: info@example.com
+    password: "{{ vault_mail_info_password }}"

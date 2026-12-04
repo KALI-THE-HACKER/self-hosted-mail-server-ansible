@@ -1,0 +1,22 @@
+# roles/mailserver/handlers/main.yml - Service restart handlers
+---
+- name: restart postfix
+  systemd:
+    name: postfix
+    state: restarted
+
+- name: restart dovecot
+  systemd:
+    name: dovecot
+    state: restarted
+
+- name: restart opendkim
+  systemd:
+    name: opendkim
+    state: restarted
+
+- name: postmap virtual_domains
+  command: postmap /etc/postfix/virtual_domains
+
+- name: postmap virtual_mailboxes
+  command: postmap /etc/postfix/virtual_mailboxes

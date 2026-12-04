@@ -1,0 +1,3 @@
+{% for result in dovecot_password_hashes.results %}
+{{ result.item.email }}:{SHA512-CRYPT}{{ result.stdout | trim }}
+{% endfor %}

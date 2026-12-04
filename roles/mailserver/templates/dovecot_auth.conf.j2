@@ -1,0 +1,16 @@
+# roles/mailserver/templates/dovecot_auth.conf.j2 - Dovecot 2.4 authentication config
+auth_mechanisms = plain login
+auth_allow_cleartext = no
+
+passdb passwd-file {
+  driver = passwd-file
+  passwd_file_path = /etc/dovecot/users
+}
+
+userdb static {
+  fields {
+    uid = {{ mail_vmail_uid }}
+    gid = {{ mail_vmail_gid }}
+    home = {{ mail_vmail_home }}/%{user|domain}/%{user|username}
+  }
+}

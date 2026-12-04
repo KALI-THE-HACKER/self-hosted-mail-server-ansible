@@ -1,0 +1,4 @@
+{% for user in mail_users %}
+{% set parts = user.email.split('@') %}
+{{ user.email }}    {{ parts[1] }}/{{ parts[0] }}/Maildir/
+{% endfor %}

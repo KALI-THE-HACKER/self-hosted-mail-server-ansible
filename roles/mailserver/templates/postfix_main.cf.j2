@@ -1,0 +1,56 @@
+# roles/mailserver/templates/postfix_main.cf.j2 - Postfix main configuration (Debian 13)
+compatibility_level = 3.6
+smtpd_banner = $myhostname ESMTP
+biff = no
+append_dot_mydomain = no
+readme_directory = no
+
+# TLS parameters for incoming connections
+smtpd_tls_cert_file = {{ mail_ssl_cert }}
+smtpd_tls_key_file = {{ mail_ssl_key }}
+smtpd_tls_security_level = may
+smtpd_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+smtpd_tls_mandatory_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+
+# TLS for outgoing connections
+smtp_tls_security_level = may
+smtp_tls_protocols = !SSLv2, !SSLv3, !TLSv1, !TLSv1.1
+
+# Server identity
+myhostname = {{ mail_hostname }}
+mydomain = {{ mail_domain }}
+myorigin = $mydomain
+mydestination = localhost
+
+# Virtual mailbox configuration
+virtual_mailbox_domains = hash:/etc/postfix/virtual_domains
+virtual_mailbox_base = {{ mail_vmail_home }}
+virtual_mailbox_maps = hash:/etc/postfix/virtual_mailboxes
+virtual_uid_maps = static:{{ mail_vmail_uid }}
+virtual_gid_maps = static:{{ mail_vmail_gid }}
+virtual_transport = lmtp:unix:private/dovecot-lmtp
+
+# SMTP relay and recipient restrictions
+smtpd_relay_restrictions =
+    permit_mynetworks,
+    permit_sasl_authenticated,
+    defer_unauth_destination
+
+smtpd_recipient_restrictions =
+    permit_sasl_authenticated,
+    reject_unauth_destination,
+    reject_unknown_reverse_client_hostname
+
+# SASL authentication via Dovecot
+smtpd_sasl_type = dovecot
+smtpd_sasl_path = private/auth
+smtpd_sasl_auth_enable = yes
+
+# DKIM milter
+milter_default_action = accept
+milter_protocol = 6
+smtpd_milters = inet:localhost:8891
+non_smtpd_milters = inet:localhost:8891
+
+# Size limit: 25MB
+message_size_limit = 26214400
